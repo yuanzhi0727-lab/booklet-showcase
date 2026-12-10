@@ -1,0 +1,25 @@
+{
+  "presets": [
+    {
+      "name": "方案A",
+      "pageIds": [
+        "封面/筆記本封面校徽變色.png",
+        "builtin_blank",
+        "內頁/溫柔自我覺察筆記頁-1.png",
+        "內頁/自我管理筆記頁與綠意建築-2.png",
+        "內頁/NPDL 4E 學習歷程水彩插圖-2.png",
+        "builtin_dotgrid",
+        "夾頁/數位學習三步驟：整理、創作、反思分頁.png",
+        "內頁/社會覺察筆記模板-3.png",
+        "內頁/NPDL六大核心素養插畫帶-1.png",
+        "內頁/人際關係技巧手寫學習頁-4.png",
+        "builtin_dotgrid",
+        "內頁/負責任的決策：思考中的學生-5.png",
+        "builtin_dotgrid",
+        "夾頁/AI提問分頁.png",
+        "builtin_blank",
+        "底頁/筆記本底圖.png"
+      ]
+    }
+  ]
+}
