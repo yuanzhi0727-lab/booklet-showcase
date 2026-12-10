@@ -102,7 +102,6 @@
     .quick-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .quick-btn { padding: 4px 9px; font-size: 0.8rem; border-radius: 6px; background: #eef5f0; color: var(--primary-hover); border: 1px solid #cce0d2; }
 
-    /* 方案管理區 */
     .preset-save-box { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
     .preset-save-box input { flex: 1; width: auto; }
     .preset-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -133,48 +132,51 @@
 
     /* ================= 模式二：多方案互動翻書展示廳 ================= */
     #readerView {
-      display: none; min-height: 100vh; background: #222624; color: white;
-      flex-direction: column; justify-content: space-between;
+      display: none; min-height: 100dvh; background: #222624; color: white;
+      flex-direction: column; justify-content: space-between; overflow: hidden;
     }
     #readerView.active { display: flex; }
     .reader-bar {
-      padding: 10px 20px; background: rgba(0,0,0,0.5); display: flex;
-      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; z-index: 10;
+      padding: 8px 14px; background: rgba(0,0,0,0.55); display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; z-index: 10;
       border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    .showcase-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .showcase-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .showcase-tab {
       background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.22);
-      padding: 7px 16px; border-radius: 20px; font-size: 0.92rem; cursor: pointer; font-weight: 500;
+      padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; font-weight: 500;
     }
     .showcase-tab:hover { background: rgba(255,255,255,0.24); }
     .showcase-tab.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 2px 10px rgba(64,145,108,0.4); }
 
-    .zoom-controls { display: flex; align-items: center; gap: 6px; }
+    .zoom-controls { display: flex; align-items: center; gap: 4px; }
     .scale-btn {
       background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.25);
-      padding: 5px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;
     }
     .scale-btn.active { background: #3b82f6; border-color: #3b82f6; font-weight: bold; }
 
     .book-stage {
       flex: 1; display: flex; align-items: center; justify-content: center;
-      padding: 20px; overflow: auto;
+      padding: 12px; overflow: auto; width: 100%;
     }
-    .book-zoom-wrapper { transition: transform 0.2s ease; transform-origin: center center; }
-    .flip-book { box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+    .book-zoom-wrapper {
+      transition: transform 0.2s ease; transform-origin: center center;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .flip-book { box-shadow: 0 16px 40px rgba(0,0,0,0.7); }
     .page-sheet {
       background: #faf7f2; overflow: hidden; border: 1px solid #e2ddd5;
       display: flex; align-items: center; justify-content: center;
     }
     .page-sheet img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
     .reader-controls {
-      padding: 12px 24px; background: rgba(0,0,0,0.5); display: flex;
-      justify-content: center; align-items: center; gap: 16px; z-index: 10;
+      padding: 10px 16px; background: rgba(0,0,0,0.55); display: flex;
+      justify-content: center; align-items: center; gap: 12px; z-index: 10;
     }
     .reader-btn {
       background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.25);
-      padding: 8px 18px; border-radius: 8px; cursor: pointer;
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
     }
     .reader-btn:hover { background: rgba(255,255,255,0.28); }
   </style>
@@ -206,7 +208,6 @@
     </header>
 
     <div class="workspace">
-      <!-- 左側：圖庫挑選 -->
       <div class="panel">
         <div class="panel-header">
           <span class="panel-title">1. 點擊加入頁面 (<span id="totalCount">0</span> 款)</span>
@@ -222,7 +223,6 @@
         <div id="gallery" class="gallery-grid"></div>
       </div>
 
-      <!-- 右側：頁面排序 + 多方案儲存櫃 -->
       <div>
         <div class="panel">
           <div class="panel-header">
@@ -238,14 +238,12 @@
             <div class="empty-hint">尚未選擇頁面。點擊左側圖片即可加入。</div>
           </div>
 
-          <!-- 儲存為方案 -->
           <div class="preset-save-box">
             <input type="text" id="presetNameInput" placeholder="輸入方案名稱 (例: 方案A 簡約版)">
             <button class="btn-primary" onclick="saveCurrentAsPreset()">＋ 儲存為新方案</button>
           </div>
         </div>
 
-        <!-- 已建立的方案列表 -->
         <div class="panel">
           <div class="panel-header">
             <span class="panel-title">3. 已建立的展示方案 (<span id="presetCount">0</span> 個)</span>
@@ -288,13 +286,13 @@
   <div class="reader-bar">
     <div class="showcase-tabs" id="showcaseTabs"></div>
 
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <div class="zoom-controls">
         <button class="scale-btn" onclick="setBookScale(0.75)">1.0x</button>
         <button class="scale-btn active" onclick="setBookScale(1.0)">1.5x</button>
         <button class="scale-btn" onclick="setBookScale(1.2)">1.8x</button>
       </div>
-      <button class="reader-btn" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openBuilderMode()">⚙️ 管理 / 編輯方案</button>
+      <button class="reader-btn" style="padding: 5px 10px; font-size: 0.82rem;" onclick="openBuilderMode()">⚙️ 管理方案</button>
     </div>
   </div>
 
@@ -306,7 +304,7 @@
 
   <div class="reader-controls">
     <button class="reader-btn" onclick="bookFlipPrev()">◀ 上一頁</button>
-    <span id="pageIndicatorBottom" style="min-width: 130px; text-align: center;">第 1 / 1 頁</span>
+    <span id="pageIndicatorBottom" style="min-width: 110px; text-align: center; font-size: 0.9rem;">第 1 / 1 頁</span>
     <button class="reader-btn" onclick="bookFlipNext()">下一頁 ▶</button>
   </div>
 </div>
@@ -316,13 +314,12 @@
   let externalImages = [];
   let builtinImages = [];
   let selectedIds = [];
-  let presets = [];          // [{ name: '方案A', pageIds: [...] }]
-  let activePresetIndex = 0;
+  let presets = [];
   let currentCategory = '全部';
   let zoomingImageId = null;
   let pageFlipInstance = null;
+  let currentPresetIdx = 0;
 
-  // 產生同色系米白紙底 + 鼠尾草綠線條的內建頁面
   function createStyledPageUrl(type) {
     const bg = '#FAF7F2';
     const sage = '#8A9A86';
@@ -411,7 +408,6 @@
     return [...externalImages, ...builtinImages];
   }
 
-  // 從 GitHub 讀取 4 個子資料夾（使用穩定的固定 ID：類別/檔名）
   async function loadFromGitHub() {
     const user = document.getElementById('ghUser').value.trim();
     const repo = document.getElementById('ghRepo').value.trim();
@@ -438,7 +434,7 @@
           .filter(item => item.type === 'file' && imageExts.some(ext => item.name.toLowerCase().endsWith(ext)))
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
           .map(item => ({
-            id: `${cat}/${item.name}`, // 固定 ID，確保 presets.json 跨裝置對應準確
+            id: `${cat}/${item.name}`,
             name: item.name.replace(/\.[^/.]+$/, ""),
             category: cat,
             url: item.download_url
@@ -447,7 +443,7 @@
       }
 
       if (loaded.length === 0) {
-        throw new Error('尚未讀取到圖片（若剛建立儲存庫，請先上傳 images 資料夾後按「重新載入」）。');
+        throw new Error('尚未讀取到圖片，請確認資料夾名稱是否正確。');
       }
 
       externalImages = loaded;
@@ -461,7 +457,6 @@
     }
   }
 
-  // 本機資料夾測試
   function loadLocalFolder(event) {
     const files = Array.from(event.target.files);
     const imageExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
@@ -700,7 +695,7 @@
     }
   }
 
-  /* ================= 模式二：多方案互動翻書展示廳 ================= */
+  /* ================= 模式二：跨裝置響應式仿真翻書展示廳 ================= */
   function previewCurrentBook() {
     if (selectedIds.length === 0) {
       alert('請先選擇至少 1 頁！');
@@ -727,10 +722,12 @@
     `).join('');
 
     window._currentShowcaseList = presetArray;
+    currentPresetIdx = startIndex;
     buildFlipBook(presetArray[startIndex].pageIds);
   }
 
   function switchShowcaseBook(idx) {
+    currentPresetIdx = idx;
     document.querySelectorAll('.showcase-tab').forEach((btn, i) => {
       btn.classList.toggle('active', i === idx);
     });
@@ -770,17 +767,26 @@
 
     container.appendChild(bookEl);
 
-    const baseHeight = Math.max(540, Math.round((window.innerHeight - 120) * 0.92));
-    const baseWidth = Math.round(baseHeight / 1.414);
+    // 依據當前螢幕（手機或電腦）自動計算最適合的雙頁書冊比例（單頁寬高比 1 : 1.414）
+    const availW = window.innerWidth - 28;
+    const availH = window.innerHeight - 135;
+    let pageHeight = Math.min(availH * 0.92, 760);
+    let pageWidth = Math.round(pageHeight / 1.414);
+
+    // 雙頁展開總寬度若超過螢幕可用寬度（例如手機螢幕），依寬度等比例縮放
+    if (pageWidth * 2 > availW) {
+      pageWidth = Math.floor(availW / 2);
+      pageHeight = Math.round(pageWidth * 1.414);
+    }
 
     if (typeof St !== 'undefined' && St.PageFlip) {
       pageFlipInstance = new St.PageFlip(bookEl, {
-        width: baseWidth,
-        height: baseHeight,
+        width: Math.max(140, pageWidth),
+        height: Math.max(198, pageHeight),
         size: 'fixed',
         showCover: true,
         mobileScrollSupport: false,
-        usePortrait: window.innerWidth < 768
+        usePortrait: false // 強制在手機與平板上也保持「左右雙頁展開」的書冊模式
       });
 
       pageFlipInstance.loadFromHTML(document.querySelectorAll('.page-sheet'));
@@ -793,6 +799,7 @@
 
       updatePageInfo();
       pageFlipInstance.on('flip', updatePageInfo);
+      setBookScale(1.0);
     }
   }
 
@@ -821,6 +828,18 @@
     render();
   }
 
+  // 當手機旋轉（直拿轉橫拿）或視窗縮放時，自動重新計算最適書本大小
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('readerView').classList.contains('active')) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window._currentShowcaseList && window._currentShowcaseList[currentPresetIdx]) {
+        buildFlipBook(window._currentShowcaseList[currentPresetIdx].pageIds);
+      }
+    }, 250);
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeZoom();
     if (document.getElementById('readerView').classList.contains('active')) {
@@ -829,7 +848,6 @@
     }
   });
 
-  // 啟動時自動載入圖庫，並檢查是否有已發佈的 presets.json
   window.addEventListener('DOMContentLoaded', async () => {
     initBuiltinPages();
     await loadFromGitHub();
@@ -837,7 +855,6 @@
     const urlParams = new URLSearchParams(window.location.search);
     const forceEdit = urlParams.get('edit') === '1';
 
-    // 嘗試讀取同目錄下的 presets.json
     try {
       const res = await fetch('./presets.json?t=' + Date.now());
       if (res.ok) {
@@ -845,17 +862,13 @@
         if (Array.isArray(data.presets) && data.presets.length > 0) {
           presets = data.presets;
           if (!forceEdit) {
-            // 若已有 presets.json 且非強制編輯模式，直接進入多方案展示廳！
             openShowcaseMode(0);
             return;
           }
         }
       }
-    } catch {
-      // 尚未上傳 presets.json 時忽略
-    }
+    } catch {}
 
-    // 載入瀏覽器本機暫存草稿
     const draft = localStorage.getItem('booklet_presets_draft');
     if (draft && presets.length === 0) {
       try { presets = JSON.parse(draft); } catch {}
