@@ -115,20 +115,31 @@
     .status-msg { font-size: 0.88rem; color: var(--muted); margin-top: 8px; }
     .empty-hint { text-align: center; color: var(--muted); padding: 28px 16px; border: 2px dashed var(--border); border-radius: 8px; font-size: 0.9rem; }
 
-    /* ================= 圖片放大燈箱 ================= */
+    /* ================= 圖片放大燈箱（支援左右切換） ================= */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
-      z-index: 1000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);
+      z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: white; border-radius: 12px; max-width: 90vw; max-height: 92vh;
+      background: white; border-radius: 12px; max-width: 92vw; max-height: 94vh;
       display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
     }
     .modal-top { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .modal-body { padding: 16px; background: #e5e7eb; display: flex; align-items: center; justify-content: center; overflow: auto; max-height: 75vh; }
-    .modal-body img { max-height: 70vh; max-width: 82vw; object-fit: contain; box-shadow: 0 4px 16px rgba(0,0,0,0.15); background: white; }
-    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+    .modal-body {
+      padding: 16px; background: #e5e7eb; display: flex; align-items: center; justify-content: center;
+      overflow: auto; max-height: 75vh; position: relative; gap: 12px;
+    }
+    .modal-body img { max-height: 70vh; max-width: 72vw; object-fit: contain; box-shadow: 0 4px 16px rgba(0,0,0,0.15); background: white; }
+    .nav-circle-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border); color: var(--text); font-size: 1.1rem; font-weight: bold;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;
+    }
+    .nav-circle-btn:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); }
+    .nav-circle-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     /* ================= 模式二：多方案互動翻書展示廳 ================= */
     #readerView {
@@ -264,7 +275,7 @@
   </div>
 </div>
 
-<!-- ==================== 圖片放大燈箱 ==================== -->
+<!-- ==================== 圖片放大燈箱（支援左右切換） ==================== -->
 <div id="zoomModal" class="modal-backdrop" onclick="closeZoom(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-top">
@@ -272,11 +283,19 @@
       <button class="btn-outline" style="padding: 4px 10px;" onclick="closeZoom()">✕ 關閉</button>
     </div>
     <div class="modal-body">
+      <button id="zoomPrevBtn" class="nav-circle-btn" onclick="navigateZoom(-1)" title="上一張 (←)">◀</button>
       <img id="zoomImg" src="" alt="放大預覽">
+      <button id="zoomNextBtn" class="nav-circle-btn" onclick="navigateZoom(1)" title="下一張 (→)">▶</button>
     </div>
     <div class="modal-footer">
-      <button class="btn-primary" onclick="addFromZoom()">+ 加入一頁到冊子</button>
-      <button class="btn-outline" onclick="closeZoom()">關閉預覽</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" id="zoomPrevFooterBtn" onclick="navigateZoom(-1)">◀ 上一張</button>
+        <button class="btn-outline" id="zoomNextFooterBtn" onclick="navigateZoom(1)">下一張 ▶</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" onclick="addFromZoom()">+ 加入一頁到冊子</button>
+        <button class="btn-outline" onclick="closeZoom()">關閉</button>
+      </div>
     </div>
   </div>
 </div>
@@ -316,9 +335,12 @@
   let selectedIds = [];
   let presets = [];
   let currentCategory = '全部';
-  let zoomingImageId = null;
   let pageFlipInstance = null;
   let currentPresetIdx = 0;
+
+  // 放大燈箱狀態
+  let zoomList = [];      // 當前供左右切換的圖片清單
+  let zoomIndex = -1;     // 當前檢視的索引
 
   function createStyledPageUrl(type) {
     const bg = '#FAF7F2';
@@ -406,6 +428,13 @@
 
   function getAllAvailableImages() {
     return [...externalImages, ...builtinImages];
+  }
+
+  function getFilteredGalleryImages() {
+    const allPool = getAllAvailableImages();
+    return currentCategory === '全部'
+      ? allPool
+      : allPool.filter(img => img.category === currentCategory);
   }
 
   async function loadFromGitHub() {
@@ -596,25 +625,58 @@
     reader.readAsText(file);
   }
 
-  /* ================= 圖片放大檢視 ================= */
-  function openZoom(event, id) {
+  /* ================= 圖片放大檢視（支援左右切換） ================= */
+  function openZoomFromGallery(event, id) {
     if (event) event.stopPropagation();
-    const img = getAllAvailableImages().find(item => item.id === id);
-    if (!img) return;
-    zoomingImageId = id;
-    document.getElementById('zoomTitle').textContent = `[${img.category}] ${img.name}`;
-    document.getElementById('zoomImg').src = img.url;
+    zoomList = getFilteredGalleryImages();
+    zoomIndex = zoomList.findIndex(item => item.id === id);
+    if (zoomIndex === -1) return;
+    updateZoomModal();
     document.getElementById('zoomModal').classList.add('open');
   }
 
+  function openZoomFromSelected(event, selectedIdx) {
+    if (event) event.stopPropagation();
+    const allPool = getAllAvailableImages();
+    zoomList = selectedIds.map(id => allPool.find(item => item.id === id)).filter(Boolean);
+    zoomIndex = selectedIdx;
+    if (zoomIndex < 0 || zoomIndex >= zoomList.length) return;
+    updateZoomModal();
+    document.getElementById('zoomModal').classList.add('open');
+  }
+
+  function navigateZoom(step) {
+    if (zoomList.length === 0) return;
+    const next = zoomIndex + step;
+    if (next < 0 || next >= zoomList.length) return;
+    zoomIndex = next;
+    updateZoomModal();
+  }
+
+  function updateZoomModal() {
+    const img = zoomList[zoomIndex];
+    if (!img) return;
+    document.getElementById('zoomTitle').textContent = `[${img.category}] ${img.name} （${zoomIndex + 1} / ${zoomList.length}）`;
+    document.getElementById('zoomImg').src = img.url;
+
+    const atStart = zoomIndex <= 0;
+    const atEnd = zoomIndex >= zoomList.length - 1;
+    document.getElementById('zoomPrevBtn').disabled = atStart;
+    document.getElementById('zoomPrevFooterBtn').disabled = atStart;
+    document.getElementById('zoomNextBtn').disabled = atEnd;
+    document.getElementById('zoomNextFooterBtn').disabled = atEnd;
+  }
+
   function addFromZoom() {
-    if (zoomingImageId) addPage(zoomingImageId);
+    const img = zoomList[zoomIndex];
+    if (img) addPage(img.id);
     closeZoom();
   }
 
   function closeZoom() {
     document.getElementById('zoomModal').classList.remove('open');
-    zoomingImageId = null;
+    zoomList = [];
+    zoomIndex = -1;
   }
 
   /* ================= 渲染模式一畫面 ================= */
@@ -623,9 +685,7 @@
     const selectedList = document.getElementById('selectedList');
     const presetList = document.getElementById('presetList');
     const allPool = getAllAvailableImages();
-    const filtered = currentCategory === '全部'
-      ? allPool
-      : allPool.filter(img => img.category === currentCategory);
+    const filtered = getFilteredGalleryImages();
 
     document.getElementById('totalCount').textContent = filtered.length;
     document.getElementById('selectedCount').textContent = selectedIds.length;
@@ -635,8 +695,8 @@
     gallery.innerHTML = filtered.map(img => {
       const count = selectedIds.filter(id => id === img.id).length;
       return `
-        <div class="img-card ${count > 0 ? 'selected' : ''}" onclick="addPage('${img.id}')" ondblclick="openZoom(event, '${img.id}')">
-          <button class="zoom-btn" onclick="openZoom(event, '${img.id}')" title="放大檢視">🔍</button>
+        <div class="img-card ${count > 0 ? 'selected' : ''}" onclick="addPage('${img.id}')" ondblclick="openZoomFromGallery(event, '${img.id}')">
+          <button class="zoom-btn" onclick="openZoomFromGallery(event, '${img.id}')" title="放大檢視">🔍</button>
           ${count > 0 ? `<div class="badge">×${count}</div>` : ''}
           <img src="${img.url}" alt="${img.name}" loading="lazy">
           <div class="img-meta">
@@ -661,7 +721,7 @@
 
         return `
           <div class="order-item">
-            <img src="${img.url}" alt="${img.name}" onclick="openZoom(event, '${img.id}')">
+            <img src="${img.url}" alt="${img.name}" onclick="openZoomFromSelected(event, ${idx})" title="點擊放大檢視">
             <div class="order-info">
               <div class="order-role">第 ${idx + 1} 頁 · ${roleHint}</div>
               <div class="order-filename" title="${img.name}">${img.name}</div>
@@ -767,13 +827,11 @@
 
     container.appendChild(bookEl);
 
-    // 依據當前螢幕（手機或電腦）自動計算最適合的雙頁書冊比例（單頁寬高比 1 : 1.414）
     const availW = window.innerWidth - 28;
     const availH = window.innerHeight - 135;
     let pageHeight = Math.min(availH * 0.92, 760);
     let pageWidth = Math.round(pageHeight / 1.414);
 
-    // 雙頁展開總寬度若超過螢幕可用寬度（例如手機螢幕），依寬度等比例縮放
     if (pageWidth * 2 > availW) {
       pageWidth = Math.floor(availW / 2);
       pageHeight = Math.round(pageWidth * 1.414);
@@ -786,7 +844,7 @@
         size: 'fixed',
         showCover: true,
         mobileScrollSupport: false,
-        usePortrait: false // 強制在手機與平板上也保持「左右雙頁展開」的書冊模式
+        usePortrait: false
       });
 
       pageFlipInstance.loadFromHTML(document.querySelectorAll('.page-sheet'));
@@ -828,7 +886,6 @@
     render();
   }
 
-  // 當手機旋轉（直拿轉橫拿）或視窗縮放時，自動重新計算最適書本大小
   let resizeTimer;
   window.addEventListener('resize', () => {
     if (!document.getElementById('readerView').classList.contains('active')) return;
@@ -840,8 +897,14 @@
     }, 250);
   });
 
+  // 鍵盤操作支援：放大燈箱左右切換、翻書模式左右翻頁
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeZoom();
+    if (document.getElementById('zoomModal').classList.contains('open')) {
+      if (e.key === 'Escape') closeZoom();
+      if (e.key === 'ArrowLeft') navigateZoom(-1);
+      if (e.key === 'ArrowRight') navigateZoom(1);
+      return;
+    }
     if (document.getElementById('readerView').classList.contains('active')) {
       if (e.key === 'ArrowLeft') bookFlipPrev();
       if (e.key === 'ArrowRight') bookFlipNext();
